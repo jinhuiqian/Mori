@@ -1,0 +1,31 @@
+{
+  "family": "Noto Sans SC",
+  "version": "2.04",
+  "source": "C:/Windows/Fonts/NotoSansSC-VF.ttf",
+  "sourceSha256": "763146584CF0710223441356B4395E279021B0806C196614377A7A0174AE074A",
+  "license": "SIL OFL 1.1",
+  "licenseSource": "https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt",
+  "derivation": "Static wght 400/500/600 instances from the exact local font used in the approved preview; 600 name table set explicitly because the source STAT lacks a 600 label. Segoe UI is a system font and is not bundled. Static instances drop variable STAT labels and normalize family/style names for reliable Skia and WPF weight selection; outlines remain unchanged.",
+  "files": [
+    {
+      "file": "NotoSansSC-400.ttf",
+      "bytes": 10596416,
+      "sha256": "CFE99C9CA924179B488D83C5379A26DB47545F4641A6135290441F1BD5E12428"
+    },
+    {
+      "file": "NotoSansSC-500.ttf",
+      "bytes": 10589596,
+      "sha256": "5256432A71C004E19166FCBC91D151F88A9129BC05FF3DC40BB1B7AE3AD98259"
+    },
+    {
+      "file": "NotoSansSC-600.ttf",
+      "bytes": 10586064,
+      "sha256": "0A27DEDB503E8829CE7E8E72680A6FEA3E266D7468C5DF71848CDE2508C729E5"
+    },
+    {
+      "file": "NotoSansSC-LICENSE.txt",
+      "bytes": 4388,
+      "sha256": "1C05C68C34F9708415AADA51F17E1B0092D2CEA709BF4A94CD38114F9E73D7D9"
+    }
+  ]
+}

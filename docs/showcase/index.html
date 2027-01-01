@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file:; script-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Mori · 让 Windows 更顺手</title>
+  <meta name="description" content="Mori 是一款面向 Windows 的桌面效率工具箱，支持与 Android 手机互联。试用快速启动、任务栏待办和截图标注。">
+  <link rel="icon" href="../../assets/brand/mori-64.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="tour.js"></script>
+</head>
+<body>
+  <a class="skip" href="#island">直接试用灵动岛</a>
+  <main>
+    <section class="stage" aria-labelledby="title">
+      <div class="haze"></div>
+      <header>
+        <span class="platform"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1.6" y="3" width="16.8" height="11.5" rx="2.2"/><path d="M10 15v2.5m-3.4 0h6.8"/></svg>Windows <span data-key="companion">可选 Android 互联</span></span>
+        <div class="top-actions">
+          <button id="language" lang="en">English</button>
+        </div>
+      </header>
+      <div class="brand">
+        <h1 id="title">
+          <span class="mark"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+
+<defs>
+<linearGradient id="moriBg" x1="0.5" y1="0" x2="0.5" y2="1">
+  <stop offset="0%" stop-color="#282B35"/>
+  <stop offset="52%" stop-color="#14161D"/>
+  <stop offset="100%" stop-color="#090A0E"/>
+</linearGradient>
+<radialGradient id="moriSheen" cx="0.5" cy="0.14" r="0.55">
+  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="moriEmerald" cx="0.5" cy="0.99" r="0.46">
+  <stop offset="0%" stop-color="#7FF2CE" stop-opacity="0.34"/>
+  <stop offset="52%" stop-color="#52E0A8" stop-opacity="0.10"/>
+  <stop offset="100%" stop-color="#52E0A8" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="moriRim" x1="0.5" y1="0" x2="0.5" y2="1">
+  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.50"/>
+  <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+  <stop offset="84%" stop-color="#7AF0CA" stop-opacity="0.32"/>
+  <stop offset="100%" stop-color="#A8F7DF" stop-opacity="0.72"/>
+</linearGradient>
+<filter id="oledBloom" x="-30%" y="-30%" width="160%" height="160%">
+  <feGaussianBlur stdDeviation="2.2" result="blur"/>
+  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<rect x="2" y="2" width="96" height="96" rx="23.5" fill="url(#moriBg)"/>
+<rect x="2" y="2" width="96" height="96" rx="23.5" fill="url(#moriSheen)"/>
+<rect x="2" y="2" width="96" height="96" rx="23.5" fill="url(#moriEmerald)"/>
+<rect x="2.75" y="2.75" width="94.5" height="94.5" rx="22.8" fill="none" stroke="url(#moriRim)" stroke-width="1.5"/>
+<g class="face" filter="url(#oledBloom)"><rect x="34.80" y="35.00" width="12.00" height="25.40" rx="6.00" ry="6.00" fill="#FFFFFF"/><rect x="59.20" y="31.40" width="13.00" height="28.60" rx="6.50" ry="6.50" fill="#FFFFFF"/></g>
+</svg></span>
+          <svg class="word" viewBox="0 0 261 92" role="img" aria-label="Mori">
+            <path fill-rule="evenodd" d="M3 87V8h21l23 52L70 8h21v79H74V34L53 82H41L20 34v53H3zm99-30.5C102 37 115.6 24 135.4 24S169 37 169 56.5 155 89 135.4 89 102 76 102 56.5Zm17 0C119 67.3 125.7 75 135.4 75S152 67.3 152 56.5 145.3 38 135.4 38 119 45.6 119 56.5ZM181 87V26h16v11c4.9-9.6 12.7-13.9 25-12.5V41c-14.8-2.4-24 4.4-24 19.5V87zm53 0V26h17v61zm-1.4-77a9.9 9.9 0 1 0 19.8 0 9.9 9.9 0 1 0-19.8 0z"/>
+          </svg>
+        </h1>
+        <h2 data-key="headline">Windows 桌面效率工具箱</h2>
+        <p class="intro" data-key="intro">在任务栏随手记下要做的事，连按两下 Ctrl 启动应用，按 F1 截图。</p>
+        <div class="shortcuts" aria-hidden="true">
+          <div><span><kbd>Ctrl</kbd> × 2</span><b data-key="keySearch"></b></div>
+          <div><span><kbd>F1</kbd></span><b data-key="keyCapture"></b></div>
+        </div>
+        <div class="controls">
+          <button id="play"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="play-shape" d="M6 4.8q0-1.8 1.6-1l10.5 6.1q1.7 1.1 0 2.2L7.6 18.2q-1.6.9-1.6-1z"/><path class="stop-shape" d="M5 5h12v12H5z"/></svg><span data-key="play">播放演示</span></button>
+          <a href="#gallery" class="explore"><span data-key="gallery">浏览功能</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6"/></svg></a>
+        </div>
+      </div>
+      <div class="work">
+        <button id="launcher" class="launcher">
+          <img src="ui/launcher-light.png" draggable="false" alt="">
+          <span id="capture-target" hidden></span>
+        </button>
+        <div id="capture-frame" hidden aria-hidden="true">
+          <img src="ui/mori-editor.png" alt="">
+        </div>
+      </div>
+      <div class="bar" aria-hidden="true">
+        <svg class="apps" viewBox="0 0 180 50">
+          <defs>
+            <linearGradient id="w" x2=".5" y2="1"><stop stop-color="#72e7ff"/><stop offset="1" stop-color="#2183ff"/></linearGradient>
+            <linearGradient id="f" x2=".1" y2="1"><stop stop-color="#ffdf7b"/><stop offset="1" stop-color="#efa528"/></linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#w)" stroke-width="2.3" stroke-linecap="round"><rect x="3" y="15" width="26" height="17" rx="3.5"/><path d="M16 33v3m-5 0h10"/></g>
+          <g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"><circle cx="60" cy="23" r="8.5"/><path d="m66.5 29.5 6.5 6.5"/></g>
+          <path fill="#f3a646" d="M99 34V17q0-2 2-2h8l4 3h9q2 0 2 2v14Z"/><path d="M100 20h23v13h-23z" fill="#fff0b9"/><rect x="99" y="22" width="25" height="14" fill="url(#f)" rx="2"/>
+          <rect x="107" y="33" width="9" height="2" fill="#ae681d" rx="1"/>
+        </svg>
+        <img src="../../assets/brand/mori-64.png" alt="">
+        <div class="tray"><svg viewBox="0 0 86 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14l5-5 5 5M24 9q9-8 18 0m-15 3q6-5 12 0m-9 3q3-3 6 0m-3 3h.1M54 10h4l5-4v12l-5-4h-4zm13-1q3 3 0 6m3-9q6 6 0 12"/></svg><time>18:42</time></div>
+      </div>
+      <div id="island" class="dock">
+        <div class="unit" id="unit" role="group" aria-label="灵动岛互动演示">
+          <div id="sheet" class="sheet">
+            <img id="panel" class="panel" alt="" src="ui/player.png" draggable="false">
+            <time id="elapsed" hidden aria-hidden="true"></time>
+            <canvas id="spectrum" aria-hidden="true" width="608" height="52"></canvas>
+            <div id="daily" hidden aria-hidden="true">
+              <img id="day-one" src="ui/task-one.png" alt="">
+              <img id="day-two" src="ui/task-two.png" alt="">
+              <span id="tick-mark">✓</span>
+              <div id="day-footer">
+                <img src="ui/task-one.png" alt="">
+                <img id="day-draft" src="ui/task-typing.png" alt="">
+                <span id="day-text"></span>
+              </div>
+            </div>
+            <div id="hit"></div>
+            <div id="sound" hidden>
+              <button class="route" data-audio="out" aria-expanded="false" aria-controls="audio-options">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 9h5l6-4v14l-6-4H2z"/><path d="M16 8.5a5 5 0 010 7m3-10a9 9 0 010 13"/></svg>
+                <span>输出</span><b></b>
+                <svg viewBox="0 0 18 18"><path d="m5 11 4-4 4 4"/></svg>
+              </button>
+              <button class="route" data-audio="in" aria-expanded="false" aria-controls="audio-options">
+                <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0m-7 0v5"/></svg>
+                <span>输入</span><b></b>
+                <svg viewBox="0 0 18 18"><path d="m5 11 4-4 4 4"/></svg>
+              </button>
+              <div id="audio-options" hidden role="group"><strong></strong><button></button><button></button></div>
+            </div>
+          </div>
+          <div class="strip">
+            <img id="base" alt="" src="ui/todo0-strip.png" draggable="false">
+            <img id="count" alt="" src="ui/todo0-strip.png" draggable="false">
+            <img id="transport" alt="" src="ui/player-strip.png" draggable="false">
+            <i class="little-eyes" aria-hidden="true"></i>
+            <i class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i>
+            <button data-open="player" aria-label="音乐"></button>
+            <button data-open="play" aria-label="暂停"></button>
+            <button data-open="shelf" aria-label="收纳盒"></button>
+            <button data-open="todo" aria-label="待办"></button>
+            <button data-open="eyes" aria-label="双眼"></button>
+          </div>
+        </div>
+      </div>
+      <svg class="pointer" id="pointer" viewBox="0 0 25 31" aria-hidden="true"><path fill="#10171e" stroke="white" stroke-width="1.5" stroke-linejoin="round" d="M3 2v23l6-6 4 9 5-2-4-9h8z"/></svg>
+    </section>
+    <aside class="guide">
+      <div class="caption"><span id="status" role="status" aria-live="polite"></span>
+      <button id="reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6.4 6.4 0 1 1 .6 6m-.8-11v5.4h5"/></svg><span data-key="reset">重置</span></button></div>
+      <small data-key="sample">原生界面 · 示例数据 · 操作仅在本页生效</small>
+    </aside>
+    <section id="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" data-key="galleryTitle">常用功能</h2>
+      <div class="tabs" role="group" aria-label="选择功能">
+        <button data-view="tasks" aria-pressed="true">待办</button>
+        <button data-view="find">快速启动</button>
+        <button data-view="capture">截图</button>
+        <button data-view="save">文件选择</button>
+        <button data-view="phone">手机互联</button>
+      </div>
+      <div class="gallery-body" aria-live="polite">
+        <div class="copy">
+          <h3 id="scene-title"></h3>
+          <p id="scene-text"></p>
+          <button id="swap"><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+        </div>
+        <button id="visual" data-scene="tasks" aria-label="查看大图">
+          <img id="scene" alt="待办的提醒时间与重复选项" src="ui/set-time.png">
+        </button>
+      </div>
+    </section>
+    <footer><span data-key="local">此演示可离线使用，不读取你的文件或设备。</span><a href="#title" data-key="back">回到灵动岛</a></footer>
+    <dialog id="zoom"><form method="dialog"><button aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form><img alt="" id="zoomed" src="ui/launcher-light.png"></dialog>
+  </main>
+</body>
+</html>

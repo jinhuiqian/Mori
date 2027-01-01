@@ -1,0 +1,15 @@
+// Read the resolved release artifacts, without building or signing the application.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.tasks.register('listMoriRuntime') {
+            doLast {
+                def rows = project.configurations.releaseRuntimeClasspath.resolvedConfiguration.resolvedArtifacts.collect { artifact ->
+                    def id = artifact.moduleVersion.id
+                    [group: id.group, name: id.name, version: id.version, file: artifact.file.absolutePath]
+                }
+                def output = new File(project.providers.gradleProperty('moriRuntimeReport').get())
+                output.setText(groovy.json.JsonOutput.toJson(rows), 'UTF-8')
+            }
+        }
+    }
+}

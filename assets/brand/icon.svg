@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<title>Mori</title><desc>Mori flagship brand mark: matte charcoal-obsidian squircle with cool emerald-silver bottom edge reflection and living upward-right glancing OLED white capsule eyes.</desc>
+<defs>
+<linearGradient id="moriBg" x1="0.5" y1="0" x2="0.5" y2="1">
+  <stop offset="0%" stop-color="#282B35"/>
+  <stop offset="52%" stop-color="#14161D"/>
+  <stop offset="100%" stop-color="#090A0E"/>
+</linearGradient>
+<radialGradient id="moriSheen" cx="0.5" cy="0.14" r="0.55">
+  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="moriEmerald" cx="0.5" cy="0.99" r="0.46">
+  <stop offset="0%" stop-color="#7FF2CE" stop-opacity="0.34"/>
+  <stop offset="52%" stop-color="#52E0A8" stop-opacity="0.10"/>
+  <stop offset="100%" stop-color="#52E0A8" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="moriRim" x1="0.5" y1="0" x2="0.5" y2="1">
+  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.50"/>
+  <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+  <stop offset="84%" stop-color="#7AF0CA" stop-opacity="0.32"/>
+  <stop offset="100%" stop-color="#A8F7DF" stop-opacity="0.72"/>
+</linearGradient>
+<filter id="oledBloom" x="-30%" y="-30%" width="160%" height="160%">
+  <feGaussianBlur stdDeviation="2.2" result="blur"/>
+  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<rect x="2" y="2" width="96" height="96" rx="23.5" fill="url(#moriBg)"/>
+<rect x="2" y="2" width="96" height="96" rx="23.5" fill="url(#moriSheen)"/>
+<rect x="2" y="2" width="96" height="96" rx="23.5" fill="url(#moriEmerald)"/>
+<rect x="2.75" y="2.75" width="94.5" height="94.5" rx="22.8" fill="none" stroke="url(#moriRim)" stroke-width="1.5"/>
+<g filter="url(#oledBloom)"><rect x="34.80" y="35.00" width="12.00" height="25.40" rx="6.00" ry="6.00" fill="#FFFFFF"/><rect x="59.20" y="31.40" width="13.00" height="28.60" rx="6.50" ry="6.50" fill="#FFFFFF"/></g>
+</svg>

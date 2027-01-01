@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="415" height="26" viewBox="0 0 415 26" role="img" aria-labelledby="title">
+  <title id="title">Mori · Windows / Android · GPL-3.0-only</title>
+  <g fill="#202B3C" stroke="#617289" stroke-opacity=".55">
+    <rect x=".5" y=".5" width="141" height="25" rx="6"/>
+    <rect x="150.5" y=".5" width="135" height="25" rx="6"/>
+    <rect x="294.5" y=".5" width="120" height="25" rx="6"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55">
+    <path stroke="#81C2FF" d="M10.75 7.25h10.5q1.5 0 1.5 1.5v6q0 1.5-1.5 1.5h-10.5q-1.5 0-1.5-1.5v-6q0-1.5 1.5-1.5ZM16 16.5v2.75m-3 0h6"/>
+    <path transform="translate(-20 0)" stroke="#87EDD2" d="M183 6h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm1.5 11.4h2"/>
+    <path transform="translate(-40 0)" stroke="#C6D1ED" d="M351 6v12m-4 2h8m-11-11h14m-12 0-3 6q3 3 6 0zm10 0-3 6q3 3 6 0z"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#F5F8FF">
+    <text x="29" y="17.3">Windows</text>
+    <text x="91" y="17.3" id="windows" fill="#98CCFF">1.0.0</text>
+    <text x="178" y="17.3">Android</text>
+    <text x="233" y="17.3" id="android" fill="#95F2D4">1.0.0</text>
+    <text x="326" y="17.3">GPL-3.0-only</text>
+  </g>
+</svg>

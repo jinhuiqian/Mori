@@ -1,0 +1,6 @@
+<!-- Google Material Icons, CC BY 4.0. Converted to Android paths. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M85.0 85H427.0V341H110.0L85.0 366V85ZM85.0 43C62.0 43 43.0 62 43.0 85V469L128.0 384H427.0C450.0 384 469.0 365 469.0 341V85C469.0 62 450.0 43 427.0 43H85.0ZM128.0 256H384.0V299H128.0V256ZM128.0 192H384.0V235H128.0V192ZM128.0 128H384.0V171H128.0V128Z" />
+</vector>

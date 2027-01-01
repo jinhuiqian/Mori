@@ -1,0 +1,26 @@
+{
+  "asset": "system-icons.png",
+  "origin": "Original Mori Windows settings icon atlas.",
+  "layout": {
+    "columns": 5,
+    "rows": 3
+  },
+  "order": [
+    "display",
+    "bluetooth",
+    "personalization",
+    "background",
+    "colors",
+    "sound",
+    "network",
+    "wifi",
+    "apps",
+    "defaults",
+    "updates",
+    "taskbar",
+    "date",
+    "mouse",
+    "storage"
+  ],
+  "transparentBackground": true
+}

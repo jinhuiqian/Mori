@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sync_notif_ink">#E6182235</color>
+    <color name="sync_notif_muted">#A62B384F</color>
+    <color name="sync_notif_divider">#18182235</color>
+    <color name="sync_notif_chip_bg">#12182235</color>
+    <color name="sync_notif_chip_stroke">#1A182235</color>
+    <color name="sync_notif_chip_text">#DF182235</color>
+    <color name="sync_notif_online_bg">#1F16A36D</color>
+    <color name="sync_notif_online_stroke">#3016A36D</color>
+    <color name="sync_notif_online_fg">#0D7A52</color>
+    <color name="sync_notif_online_dot">#149E68</color>
+    <color name="sync_notif_standby_bg">#14182235</color>
+    <color name="sync_notif_standby_stroke">#1A182235</color>
+    <color name="sync_notif_standby_fg">#992B384F</color>
+    <color name="sync_notif_standby_dot">#802B384F</color>
+    <color name="sync_notif_stop_fg">#C24B3E</color>
+</resources>

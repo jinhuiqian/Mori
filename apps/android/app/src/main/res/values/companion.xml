@@ -1,0 +1,8 @@
+<resources>
+ <string name="companion_accessibility_description">用于在您点击复制后同步文本，在投屏控制开启时执行配对电脑发来的操作，以及在您点选防跳转入口时打开对应的系统权限页。可随时关闭。</string>
+ <style name="Theme.Mori.ClipboardCapture" parent="android:style/Theme.Translucent.NoTitleBar">
+  <item name="android:windowIsTranslucent">true</item><item name="android:windowBackground">@android:color/transparent</item>
+  <item name="android:backgroundDimEnabled">false</item><item name="android:windowAnimationStyle">@null</item>
+  <item name="android:windowDisablePreview">true</item><item name="android:windowNoTitle">true</item>
+ </style>
+</resources>

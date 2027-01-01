@@ -1,0 +1,56 @@
+Mori
+Copyright (C) 2026 Mori contributors
+
+Mori's original software, build scripts and test code are licensed under the
+GNU General Public License, version 3 only (GPL-3.0-only). See LICENSE.
+Mori is provided without any warranty, to the extent permitted by law.
+No rights to use the Mori name or logo as a trademark are granted here.
+Upstream materials retain their own copyright and license terms, including
+the upstream portions of patches, generated data and artwork.
+
+Find the documents below in licenses/ on Windows and assets/licenses/ in
+the Android APK unless a different Windows path is shown. Components are
+listed for the platform on which they are used.
+
+Both platforms
+
+* Rust.txt lists Cargo packages, applicable license expressions and original
+  texts, including transitive build dependencies. Rust-stdlib.html contains
+  the Rust 1.91.1 standard library notices.
+* Artwork.txt describes the brand, icon artwork and third-party exceptions.
+* Google Material Icons, https://github.com/google/material-design-icons
+  Selected icons were converted to native outlines from the SDK font.
+  The source font's CC BY 4.0 notice is included in MaterialIcons.txt
+  (Windows path assets/licenses/MaterialIcons.txt). On Android see also
+  MaterialIcons-NOTICE.txt.
+
+Windows
+
+* Noto Sans SC, SIL Open Font License 1.1. The variable font was converted
+  to static weights. See assets/fonts/NotoSansSC-LICENSE.txt.
+* Everything 1.4.1.1032 by voidtools (2026), including PCRE.
+  See FileSearch/License.txt and https://www.voidtools.com/.
+* PaddleOCR / PP-OCRv6 ONNX models and character data, and ONNX Runtime.
+  See Ocr/NOTICE.txt and Ocr/Licenses/.
+* Microsoft Visual C++ v14 x64 is a separate system prerequisite. Mori
+  does not include the Visual C++ runtime DLLs or Microsoft's installer.
+  https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+* ECDICT (MIT) and modified CC-CEDICT (CC BY-SA 4.0). The derived
+  Chinese-English dictionary remains under CC BY-SA 4.0. Attribution,
+  modifications and license texts are in Translation/Licenses/.
+* Powered by VoxNexus. The modified voxnexus-mt.cpp v0.1.3 engine is
+  covered by its MIT terms in Translation/Licenses/VoxNexus-Engine-MIT.txt.
+  See also llamafile.txt (Mozilla Foundation) and jsonhpp.txt (Niels Lohmann).
+  The optional, separately distributed model is subject to the VoxNexus MT
+  Community License 1.0 and Gemma Terms, including use restrictions.
+  See Translation/Licenses/VoxNexus-Model.txt and the original files under
+  Translation/Licenses/VoxNexus/. Model weights are not included in Mori.
+  Commercial users must check registration and revenue requirements
+  before use. https://voxnexus.ai/community-license/register
+
+Android
+
+* Android.txt lists the resolved release dependencies, artifact hashes and
+  Maven license sources. Apache-2.0.txt includes the Apache License 2.0.
+  CameraX also incorporates libyuv. See libyuv.txt for its BSD terms.
+* Geist font, SIL Open Font License 1.1. See Geist-OFL.txt.

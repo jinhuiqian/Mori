@@ -1,0 +1,100 @@
+package dev.mori
+import org.junit.Test
+import org.junit.Assert.*
+class BatchSendScheduleTest {
+ @Test fun lateHandshakeCannotSendOnAnOldPathOrDetachANewerTransfer() {
+    val socket = OutgoingSocket<Any>()
+    val late = socket.ticket()
+    assertNull(socket.detach())
+    assertFalse(socket.attach(late, Any()))
+    val old = Any()
+    assertTrue(socket.attach(socket.ticket(), old))
+    assertSame(old, socket.detach())
+    val next = Any()
+    assertTrue(socket.attach(socket.ticket(), next))
+    socket.release(old)
+    assertSame(next, socket.detach())
+    assertNull(socket.detach())
+ }
+ private fun job(id:String,size:Long,at:Long=0)=OutgoingJob(id,id,"peer",id,size,"hash",updated=at)
+ @Test fun cancellingThePreviousRunNeverCancelsNewPhotosOrRetries(){
+    val first=job("first",42)
+    val later=job("photo",300).copy(camera=true)
+    val members=SendMembers("peer")
+    members.include(first)
+    assertTrue(members.owns(first))
+    assertTrue(members.owns(first.copy(phase="paused",updated=400)))
+    assertFalse(members.owns(first.copy(phase="sent")))
+    assertFalse(members.owns(first.copy(peer="second")))
+    assertFalse(members.owns(first.copy(wire="fresh")))
+    assertFalse(members.owns(first.copy(updated=444)))
+    assertFalse(members.owns(later))
+    members.finished(first)
+    assertFalse(members.owns(first))
+    val queue=BatchSendSchedule()
+    queue.failed(first.id,0,true)
+    queue.begin()
+    assertEquals(later,queue.next(listOf(later),10))
+ }
+ @Test fun cameraGetsTheNextSlotButCannotStarveReadyDocuments(){
+    val schedule=BatchSendSchedule()
+    val first=job("photo1",3_000_000L,12).copy(camera=true)
+    val second=job("photo2",2_000_000L,13).copy(camera=true)
+    val small=job("note",200L,1)
+    val large=job("contract",22_000_000L,1)
+    assertEquals(first,schedule.next(listOf(small,large,second,first),0))
+    schedule.done(first.id)
+    assertEquals(small,schedule.next(listOf(large,second,small),1))
+    schedule.done(small.id)
+    assertEquals(second,schedule.next(listOf(large,second),2))
+    schedule.failed(second.id,3,false)
+    assertEquals(large,schedule.next(listOf(second,large),4))
+    schedule.failed(large.id,5,true)
+    assertNull(schedule.next(listOf(first,second,large),6))
+    schedule.begin()
+    assertEquals(small,schedule.next(listOf(first.copy(phase="paused"),small),6))
+    assertEquals(first,schedule.next(listOf(second,first),7))
+ }
+ @Test fun readySmallFilesGoFirst(){val q=BatchSendSchedule();val big=job("big",900);val small=job("small",10);assertEquals(small,q.next(listOf(big,small),0));assertEquals(big,q.next(listOf(big),0))}
+ @Test fun oneRetryDoesNotBlockOtherFiles(){val q=BatchSendSchedule();val a=job("a",1);val b=job("b",2);q.failed(a.id,0,false);assertEquals(b,q.next(listOf(a,b),10));assertNull(q.next(listOf(a),10));assertEquals(a,q.next(listOf(a),2000))}
+ @Test fun offlineBackoffAndWakeAreBounded(){val q=BatchSendSchedule();val a=job("a",1);q.failed(a.id,0,true);assertNull(q.next(listOf(a,job("b",2)),1));assertEquals(1999,q.waitMillis(listOf(a),1));q.networkChanged();assertEquals(a,q.next(listOf(a),1));repeat(20){q.failed(a.id,0,true)};assertEquals(60000,q.waitMillis(listOf(a),0));q.retryNow(a.id);assertEquals(a,q.next(listOf(a),0))}
+ @Test fun pathLossSleepsUntilRecoveryAndNeverResetsBusyFiles(){
+    val schedule=BatchSendSchedule()
+    val queue=listOf(job("file",10))
+    val before=schedule.ticket()
+    schedule.networkChanged(false,120)
+    schedule.failed("file",121,true,before,"FILE_NETWORK")
+    assertNull(schedule.next(queue,150))
+    assertEquals(29970L,schedule.waitMillis(queue,150))
+    assertEquals(SendingStep.Disconnected,schedule.waitingStep(queue,150))
+    assertTrue(schedule.peerReady())
+    assertEquals(queue.single(),schedule.next(queue,151))
+    schedule.failed("file",200,true,schedule.ticket(),"FILE_BUSY")
+    schedule.networkChanged(false,210)
+    schedule.networkChanged(true,240)
+    assertNull(schedule.next(queue,241))
+    assertEquals(SendingStep.ComputerBusy,schedule.waitingStep(queue,241))
+    assertEquals(queue.single(),schedule.next(queue,2201))
+ }
+ @Test fun busyAndDisconnectedComputersUseDifferentWakeRules(){
+    val schedule=BatchSendSchedule()
+    val queue=listOf(job("one",1))
+    val original=schedule.ticket()
+    schedule.failed("one",0,true,original,"FILE_BUSY")
+    assertEquals(SendingStep.ComputerBusy,schedule.waitingStep(queue,10))
+    assertFalse(schedule.peerReady())
+    assertNull(schedule.next(queue,20))
+    assertEquals(queue.single(),schedule.next(queue,2001))
+    schedule.failed("one",2100,true,schedule.ticket(),"DEVICE_INACTIVE")
+    assertEquals(SendingStep.Inactive,schedule.waitingStep(queue,2110))
+    assertTrue(schedule.peerReady())
+    assertEquals(queue.single(),schedule.next(queue,2111))
+    schedule.failed("one",2200,false,schedule.ticket(),"FILE_NETWORK")
+    assertEquals(SendingStep.Disconnected,schedule.waitingStep(queue,2210))
+    assertTrue(schedule.peerReady())
+    schedule.failed("one",2300,false)
+    assertEquals(SendingStep.Retry,schedule.waitingStep(queue,2310))
+    assertFalse(schedule.peerReady())
+ }
+ @Test fun completedFailureHistoryIsReleased(){val q=BatchSendSchedule();val a=job("a",1);q.failed(a.id,0,false);q.done(a.id);assertEquals(a,q.next(listOf(a),0));assertNull(q.next(emptyList(),0))}
+}

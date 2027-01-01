@@ -1,0 +1,22 @@
+Mori OCR components
+
+PP-OCRv6 models and recognition dictionary: PaddlePaddle / PaddleOCR.
+https://github.com/PaddlePaddle/PaddleOCR
+https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx
+https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec_onnx
+Models are bundled with the Windows installation. characters.json is derived from
+the medium recognition model's inference.yml, revision
+50c7eacafc52fa7bcf4194e8cd08e46f8558504b, with CTC blank and space entries.
+
+The inference pipeline was implemented for Mori with reference to the
+PaddleOCR and RapidOCR detection/CTC architecture (Apache License 2.0).
+https://github.com/RapidAI/RapidOCR
+No Python runtime, RapidOCR package, or Paddle training runtime is distributed.
+
+Microsoft.ML.OnnxRuntime 1.23.2 (MIT), including its third-party notices.
+https://github.com/microsoft/onnxruntime
+
+QR decoding uses the Rust crate quircs. See the Windows Rust dependency
+inventory in licenses/Rust.txt at the package root.
+
+See the accompanying Licenses directory for license texts.

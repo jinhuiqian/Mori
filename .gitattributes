@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.dict binary
+*.bin binary
+*.mp4 binary
+assets/native/Translation/VoxNexus/* -text
+apps/rust/mori-windows/native/vox/memory.patch text eol=lf
+# Keep the upstream Rust standard library copyright document verbatim.
+assets/notices/shared/Rust-stdlib.html -text whitespace=-blank-at-eol

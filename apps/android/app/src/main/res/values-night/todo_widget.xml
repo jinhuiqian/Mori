@@ -1,0 +1,5 @@
+<resources>
+ <color name="todo_widget_ink">#F4F4F6</color>
+ <color name="todo_widget_muted">#9E9EA8</color>
+ <color name="todo_widget_accent">#6DA3FF</color>
+</resources>

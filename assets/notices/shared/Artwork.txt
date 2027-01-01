@@ -1,0 +1,41 @@
+Mori artwork and attribution
+Copyright (C) 2026 Mori contributors, to the extent of their rights.
+
+Application artwork
+The project licenses its original contributions to the Mori eyes, their
+Windows and Android exports, original interface drawings, file-type marks,
+and test fixtures under GNU GPL version 3 only. See LICENSE. This includes
+the project-owned parts of composite artwork. Third-party components retain
+their respective terms. No outside rights are granted or implied.
+
+The authoring inputs are indexed by assets/brand/provenance.json in the
+source distribution. The canonical logo exports are in assets/brand/exports.json.
+The system and command sheets, file search and device illustrations and
+synthetic coast photo used image generation. This notice covers only rights
+the project can grant. It does not claim exclusive rights in generated content.
+
+Google Material Icons
+Google, https://github.com/google/material-design-icons
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Selected glyphs from the SDK edition were converted to outlines, rasterized,
+resized or assembled into sheets for Mori. These include the Material glyphs
+in the panel, launcher, file-type and mobile symbol artwork. See the bundled
+MaterialIcons.txt and the platform attribution in THIRD_PARTY_NOTICES.txt.
+
+Fonts
+Noto Sans SC and Geist retain their SIL Open Font License 1.1 terms.
+See the platform-specific notices in THIRD_PARTY_NOTICES.txt.
+
+Showcase
+The project's original standalone promotional illustrations and background
+artwork in docs/showcase are offered under CC BY 4.0. Credit Mori contributors,
+retain this notice, link https://creativecommons.org/licenses/by/4.0/ and
+indicate changes. This grant excludes embedded software, screenshots of
+third-party works, fonts, logos and other separately licensed elements.
+
+Names and marks
+The copyright permissions above do not confer trademark rights or endorse
+any derivative. You may truthfully describe the software's origin. Do not
+present an unofficial build as official. These statements impose no additional
+restriction on any rights granted under the GPL or other applicable license.

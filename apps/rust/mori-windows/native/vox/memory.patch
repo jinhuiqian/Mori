@@ -1,0 +1,539 @@
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -893,7 +893,10 @@
+     int n_inputs_tg        = -1;
+     int n_input_tensors_tg = -1;
+ 
+-    const uint32_t n_outputs_pp = std::min(n_tokens, cparams.n_outputs_max);
++    // Single-sequence T5Gemma2 encodes all inputs but computes the
++    // vocabulary projection only for one decoder token at a time.
++    const bool single_step = model.arch == LLM_ARCH_T5GEMMA2 && n_seqs == 1 && !cparams.training;
++    const uint32_t n_outputs_pp = single_step ? 1u : std::min(n_tokens, cparams.n_outputs_max);
+ 
+     // reserve pp (prompt processing) graph first so that buffers are only allocated once
+     {
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -1,4 +1,5 @@
+ #include "llama-model-loader.h"
++#include "mori-vox-repack.h"
+ 
+ #include "ggml-alloc.h"
+ #include "ggml.h"
+@@ -1794,6 +1795,10 @@
+ 
+         size_t n_size = ggml_nbytes(cur);
+ 
++        if (!lmlocks && !lazy.has(cur) && mori_vox::stream(*this, cur, cur)) {
++            size_done += n_size;
++            continue;
++        }
+         const bool from_mapping = use_mmap || lazy.has(cur);
+ 
+         if (from_mapping) {
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -7,6 +7,7 @@
+ #include "llama-mmap.h"
+ #include "llama-cparams.h"
+ #include "llama-model-loader.h"
++#include "mori-vox-repack.h"
+ 
+ #include "llama-kv-cache.h"
+ #include "llama-kv-cache-iswa.h"
+@@ -2166,7 +2167,7 @@
+ 
+     load_prec_policy(ml);
+ 
+-    ml.init_mappings(true, use_mlock ? &pimpl->mlock_mmaps : nullptr);
++    ml.init_mappings(use_mlock || !mori_vox::enabled(ml), use_mlock ? &pimpl->mlock_mmaps : nullptr);
+     pimpl->mappings.reserve(ml.mappings.size());
+ 
+     // create the backend buffers
+@@ -2330,13 +2331,13 @@
+     load_tensors_hadamard();
+ 
+     if (pad_output) {
+-        load_tensors_output_pad();
++        load_tensors_output_pad(ml);
+     }
+ 
+     return true;
+ }
+ 
+-void llama_model_base::load_tensors_output_pad() {
++void llama_model_base::load_tensors_output_pad(llama_model_loader & ml) {
+     if (!output || !output->buffer || !ggml_backend_buffer_is_host(output->buffer) || !pimpl->dev_output.buft_list) {
+         return;
+     }
+@@ -2375,24 +2376,27 @@
+     }
+     ggml_backend_buffer_set_usage(buf.get(), GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
+ 
+-    // the padding rows are zero, their logits are dropped by the graph
+-    std::vector<uint8_t> data(ggml_nbytes(t), 0);
+-    ggml_backend_tensor_get(output, data.data(), 0, ggml_nbytes(output));
+-
+-    // the copy read every page of a mapped output; with tied weights it is also the token embedding, whose lookups need few rows
+-    // drop the pages, they are read back on demand (locked pages cannot be dropped)
+-    const bool use_mlock = this->params.load_mode == LLAMA_LOAD_MODE_MLOCK || this->params.load_mode == LLAMA_LOAD_MODE_MMAP_MLOCK;
+-    if (!use_mlock) {
+-        const uint8_t * first = (const uint8_t *) output->data;
+-        for (auto & mapping : pimpl->mappings) {
+-            const uint8_t * addr = (const uint8_t *) mapping->addr();
+-            if (first >= addr && first + ggml_nbytes(output) <= addr + mapping->size()) {
+-                mapping->release(first - addr, first - addr + ggml_nbytes(output));
+-            }
+-        }
+-    }
+-
+-    ggml_backend_tensor_set(t, data.data(), 0, data.size());
++    const bool pinned = this->params.load_mode == LLAMA_LOAD_MODE_MLOCK || this->params.load_mode == LLAMA_LOAD_MODE_MMAP_MLOCK;
++    if (pinned || !mori_vox::stream(ml, output, t)) {
++        // the padding rows are zero, their logits are dropped by the graph
++        std::vector<uint8_t> data(ggml_nbytes(t), 0);
++        ggml_backend_tensor_get(output, data.data(), 0, ggml_nbytes(output));
++
++        // the copy read every page of a mapped output; with tied weights it is also the token embedding, whose lookups need few rows
++        // drop the pages, they are read back on demand (locked pages cannot be dropped)
++        const bool use_mlock = this->params.load_mode == LLAMA_LOAD_MODE_MLOCK || this->params.load_mode == LLAMA_LOAD_MODE_MMAP_MLOCK;
++        if (!use_mlock) {
++            const uint8_t * first = (const uint8_t *) output->data;
++            for (auto & mapping : pimpl->mappings) {
++                const uint8_t * addr = (const uint8_t *) mapping->addr();
++                if (first >= addr && first + ggml_nbytes(output) <= addr + mapping->size()) {
++                    mapping->release(first - addr, first - addr + ggml_nbytes(output));
++                }
++            }
++        }
++
++        ggml_backend_tensor_set(t, data.data(), 0, data.size());
++    }
+ 
+     LLAMA_LOG_INFO("%s: output padded from %lld to %lld rows in %s (%.2f MiB)\n", __func__,
+             (long long) n_rows, (long long) n_rows_pad, ggml_backend_buft_name(buft), ggml_backend_buffer_get_size(buf.get())/1024.0/1024.0);
+diff --git a/src/llama-model.h b/src/llama-model.h
+--- a/src/llama-model.h
++++ b/src/llama-model.h
+@@ -1158,7 +1158,7 @@
+     bool pad_output = false;
+ 
+     // helper: make output_pad
+-    void load_tensors_output_pad();
++    void load_tensors_output_pad(llama_model_loader & ml);
+ 
+     // helper: read the SWA pattern as one flag per layer, or as a period expanded by set_swa_pattern
+     void load_swa_pattern(llama_model_loader & ml, uint32_t n_pattern, bool dense_first = false);
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -1,4 +1,5 @@
+ #include "llama-graph.h"
++#include "mori-vox-rows.h"
+ 
+ #include "llama-impl.h"
+ #include "llama-model.h"
+@@ -132,6 +133,34 @@
+ }
+ 
+ // impl
++
++namespace {
++// CPU-only, single-sequence, tied input/output case. Each lookup
++// reconstructs one original row and uses the normal GGML dequantizer.
++struct vox_tied_input final : llm_graph_input_i {
++    const ggml_tensor * packed;
++    ggml_tensor * values;
++    vox_tied_input(const ggml_tensor * t,ggml_tensor * v):packed(t),values(v){}
++    bool can_reuse(const llm_graph_params & p) override {
++        return p.ubatch.token && !p.ubatch.is_mixed() && values->ne[1]==p.ubatch.n_tokens;
++    }
++    void set_input(const llama_ubatch * batch) override {
++        GGML_ASSERT(batch->token && ggml_backend_buffer_is_host(values->buffer));
++        static const bool verify=std::getenv("MORI_VOX_VERIFY")!=nullptr;
++        if(verify && batch->n_tokens>1)std::fprintf(stderr,"Embedding input: shared packed table, %u tokens\n",batch->n_tokens);
++        const auto decode=ggml_get_type_traits(GGML_TYPE_Q4_0)->to_float;
++        alignas(32) uint8_t buf[mori_vox::row_bytes];
++        auto * dst=static_cast<float *>(values->data);
++        for(uint32_t i=0;i<batch->n_tokens;++i){
++            const int id=batch->token[i];
++            GGML_ASSERT(id>=0 && id<128219);
++            mori_vox::gather(packed,size_t(id),buf);
++            decode(buf,dst+i*mori_vox::width,mori_vox::width);
++        }
++    }
++};
++
++} // namespace
+ 
+ void llm_graph_input_embd::set_input(const llama_ubatch * ubatch) {
+     if (ubatch->token) {
+@@ -2775,6 +2804,21 @@
+ 
+     assert(n_embd_inp >= n_embd);
+ 
++
++    if (model.arch==LLM_ARCH_T5GEMMA2 && tok_scale==1.0f && n_embd_inp==mori_vox::width && tok_embd==model.tok_embd &&
++        mori_vox::can_gather(model.output_pad) && model.output && model.tok_embd &&
++        model.output->data==model.tok_embd->data && model.tok_embd->ne[1]==128219 &&
++        ubatch.token && !ubatch.is_mixed() && loras->empty() && !cparams.training && !cparams.op_offload &&
++        hparams.f_embedding_scale==0.0f && model.n_gpu_layers()==0){
++        ggml_tensor * inpL=ggml_new_tensor_2d(ctx0,GGML_TYPE_F32,mori_vox::width,ubatch.n_tokens);
++        ggml_set_input(inpL);
++        res->t_inp_embd=inpL;
++        res->add_input(std::make_unique<vox_tied_input>(model.output_pad,inpL));
++        cb(inpL,"embd",-1);
++        ggml_build_forward_expand(gf,inpL);
++        return inpL;
++    }
++
+     auto inp = std::make_unique<llm_graph_input_embd>(n_embd_inp);
+ 
+     // mixed path (ubatch.is_mixed()): set_rows the token rows into a copy of the embd rows, with its own inputs as select branches must not share tensors
+diff --git a/src/llama-vocab.cpp b/src/llama-vocab.cpp
+--- a/src/llama-vocab.cpp
++++ b/src/llama-vocab.cpp
+@@ -1,4 +1,5 @@
+ #include "llama-vocab.h"
++#include "mori-vox-index.h"
+ 
+ #include "ggml.h"
+ #include "gguf.h"
+@@ -2160,6 +2161,14 @@
+         }
+     };
+     std::unordered_map<std::pair<std::string, std::string>, int, pair_hash> bpe_ranks;
++    bool compact_translation=false;
++    mori_vox::ranks compact_ranks;
++    mori_vox::index compact_ids;
++    size_t token_slot(std::string_view s) const {
++        return compact_ids.slot(std::hash<std::string_view>{}(s),[&](uint32_t i){
++            return s==std::string_view(id_to_token[i].text);
++        });
++    }
+ 
+     // set of all tokens that cause "end of generation"
+     std::set<llama_token> special_eog_ids;
+@@ -2258,6 +2267,27 @@
+     }
+ 
+     const int n_merges = gguf_get_arr_n(ctx, merges_keyidx);
++    if(compact_translation){
++        compact_ranks.reserve(n_merges);
++        for(int i=0;i<n_merges;i++){
++            const std::string_view key(gguf_get_arr_str(ctx,merges_keyidx,i));
++            const auto split=key.find(' ',1);
++            if(split==std::string_view::npos) compact_ranks.append({}, {});
++            else compact_ranks.append(key.substr(0,split),key.substr(split+1));
++        }
++        if(std::getenv("MORI_VOX_VERIFY")){
++            for(int i=0;i<n_merges;++i){
++                const std::string_view pair(gguf_get_arr_str(ctx,merges_keyidx,i));
++                const auto split=pair.find(' ',1);
++                const int at=split==std::string_view::npos ? compact_ranks.find({},{}) :
++                    compact_ranks.find(pair.substr(0,split),pair.substr(split+1));
++                if(at<0 || at>i || (at!=i && pair!=gguf_get_arr_str(ctx,merges_keyidx,at)))
++                    throw std::runtime_error("translation rank mismatch");
++            }
++            std::fprintf(stderr,"Verified merge ranks: %d\n",n_merges);
++        }
++        return true;
++    }
+     bpe_ranks.reserve(n_merges);
+     for (int i = 0; i < n_merges; i++) {
+         const char * word = gguf_get_arr_str(ctx, merges_keyidx, i);
+@@ -2425,6 +2455,7 @@
+             special_pad_id = 3;  // <|plamo:pad|>
+             special_mask_id = LLAMA_TOKEN_NULL;
+         } else if (tokenizer_model == "gemma4") {
++            compact_translation = ml.arch_name == "t5gemma2";
+             type = LLAMA_VOCAB_TYPE_BPE;
+ 
+             // read bpe merges and populate bpe ranks
+@@ -3521,6 +3552,23 @@
+             }
+         }
+     }
++    // All attribute updates and string edits are complete. The ID table
++    // now points into the already-owned vocabulary rather than copying keys.
++    if(compact_translation){
++        compact_ids.reserve(id_to_token.size());
++        for(uint32_t i=0;i<id_to_token.size();++i){
++            const auto slot=token_slot(id_to_token[i].text);
++            if(compact_ids.id(slot)>=0)throw std::runtime_error("duplicate translation token");
++            compact_ids.put(slot,i);
++        }
++        if(std::getenv("MORI_VOX_VERIFY")){
++            for(const auto & entry:token_to_id){
++                if(compact_ids.id(token_slot(entry.first))!=entry.second)throw std::runtime_error("translation id mismatch");
++            }
++            std::fprintf(stderr,"Verified vocabulary IDs: %zu\n",token_to_id.size());
++        }
++        decltype(token_to_id){}.swap(token_to_id);
++    }
+ }
+ 
+ enum llama_vocab_type llama_vocab::impl::get_type() const {
+@@ -4330,7 +4378,7 @@
+ void llama_vocab::impl::print_info() const {
+     LLAMA_LOG_INFO("%s: vocab type            = %s\n",     __func__, type_name().c_str());
+     LLAMA_LOG_INFO("%s: n_vocab               = %u\n",     __func__, vocab.n_tokens());
+-    LLAMA_LOG_INFO("%s: n_merges              = %u\n",     __func__, (uint32_t) bpe_ranks.size());
++    LLAMA_LOG_INFO("%s: n_merges              = %u\n",     __func__, (uint32_t)(compact_translation ? compact_ranks.size() : bpe_ranks.size()));
+ 
+     // special tokens
+     if (special_bos_id  != LLAMA_TOKEN_NULL)    { LLAMA_LOG_INFO( "%s: BOS token             = %d '%s'\n", __func__, special_bos_id,     id_to_token.at(special_bos_id).text.c_str() );  }
+@@ -4444,6 +4492,9 @@
+         }
+         case LLAMA_VOCAB_TYPE_WPM:
+         case LLAMA_VOCAB_TYPE_BPE: {
++            if(!pimpl->compact_ids.empty()){
++                return text_to_token(unicode_byte_to_utf8(ch));
++            }
+             return pimpl->token_to_id.at(unicode_byte_to_utf8(ch));
+         }
+         case LLAMA_VOCAB_TYPE_PLAMO2:
+@@ -4463,6 +4514,7 @@
+ 
+ llama_token llama_vocab::text_to_token(const std::string & text) const {
+     GGML_ASSERT(pimpl->type != LLAMA_VOCAB_TYPE_NONE);
++    if(!pimpl->compact_ids.empty())return pimpl->compact_ids.id(pimpl->token_slot(text));
+     auto it = pimpl->token_to_id.find(text);
+     if (it != pimpl->token_to_id.end()) {
+         return (*it).second;
+@@ -4617,6 +4669,7 @@
+     GGML_ASSERT(token_left.find(' ')   == std::string::npos);
+     GGML_ASSERT(token_right.find(' ')  == std::string::npos);
+ 
++    if(pimpl->compact_translation)return pimpl->compact_ranks.find(token_left,token_right);
+     auto it = pimpl->bpe_ranks.find(std::make_pair(token_left, token_right));
+     if (it == pimpl->bpe_ranks.end()) {
+         return -1;
+@@ -4626,6 +4679,7 @@
+ }
+ 
+ std::vector<std::string> llama_vocab::get_bpe_merges() const {
++    if(pimpl->compact_translation)return pimpl->compact_ranks.export_merges();
+     int max_rank = -1;
+     for (const auto & pair : pimpl->bpe_ranks) {
+         max_rank = std::max(max_rank, pair.second);
+diff --git a/src/mori-vox-repack.h b/src/mori-vox-repack.h
+new file mode 100644
+--- /dev/null
++++ b/src/mori-vox-repack.h
+@@ -0,0 +1,76 @@
++// Isolated Windows/VoxNexus experiment. No weight conversion, no disk cache.
++// The original GGUF mapping remains available for sparse embedding reads.
++#pragma once
++
++#include "llama-model-loader.h"
++#include "ggml-backend.h"
++#include "mori-vox-rows.h"
++#include <cstdlib>
++#include <algorithm>
++#include <cstring>
++#include <vector>
++
++namespace mori_vox {
++inline bool enabled(const llama_model_loader & loader) {
++#if defined(_WIN32)
++    return loader.use_mmap && !loader.check_tensors && loader.arch_name == "t5gemma2";
++#else
++    return false;
++#endif
++}
++
++// The CPU_REPACK kernels interleave at most 32 consecutive rows. A whole
++// number of groups is independently packable, with the same byte layout.
++inline bool stream(llama_model_loader & loader, const ggml_tensor * original, ggml_tensor * dst) {
++    if (!enabled(loader) || !dst->data || !dst->buffer || dst->view_src ||
++        std::strcmp(ggml_backend_buffer_name(dst->buffer), "CPU_REPACK") != 0 ||
++        (dst->type != GGML_TYPE_Q4_0 && dst->type != GGML_TYPE_Q8_0) ||
++        original->type != dst->type || original->ne[0] != dst->ne[0] ||
++        !ggml_is_matrix(original) || !ggml_is_matrix(dst) ||
++        !ggml_is_contiguous(original) || !ggml_is_contiguous(dst) ||
++        original->ne[1] <= 0 || dst->ne[1] != GGML_PAD(original->ne[1], 32)) {
++        return false;
++    }
++
++    const auto * weight = loader.get_weight(ggml_get_name(original));
++    if (!weight || !ggml_are_same_shape(weight->tensor, original) ||
++        ggml_nbytes(weight->tensor) != ggml_nbytes(original)) {
++        return false;
++    }
++    auto & file = *loader.files.at(weight->idx);
++    const size_t row = dst->nb[1];
++    const size_t rows = size_t(dst->ne[1]);
++    const size_t used = size_t(original->ne[1]);
++    constexpr size_t limit = 1024 * 1024;
++    if (!row || row > limit/32 || file.read_alignment() != 1) {
++        return false;
++    }
++    const size_t batch = std::min(rows, (limit/row/32)*32);
++    std::vector<uint8_t> scratch(batch*row);
++    const bool verify=can_gather(dst) && std::getenv("MORI_VOX_VERIFY");
++    file.seek(weight->offs, SEEK_SET);
++    for (size_t start = 0; start < rows; start += batch) {
++        const size_t count = std::min(batch, rows - start);
++        const size_t live = std::min(count, used - start);
++        file.read_raw(scratch.data(), live*row);
++        if (live < count) {
++            std::memset(scratch.data() + live*row, 0, (count-live)*row);
++        }
++        ggml_tensor slice = *dst;
++        slice.data = static_cast<uint8_t *>(dst->data) + start*row;
++        slice.ne[1] = count;
++        slice.nb[2] = slice.nb[3] = count*row;
++        ggml_backend_tensor_set(&slice, scratch.data(), 0, count*row);
++        if(verify){
++            alignas(32) uint8_t restored[row_bytes];
++            for(size_t r=0;r<count;r++){
++                gather(dst,start+r,restored);
++                if(std::memcmp(restored,scratch.data()+r*row,row)!=0)
++                    throw std::runtime_error("inexact Q4_0 gather");
++            }
++        }
++    }
++    if(verify)std::fprintf(stderr,"Verified embedding rows: %zu + %zu padding\n",used,rows-used);
++    return true;
++}
++} // namespace mori_vox
+diff --git a/src/mori-vox-index.h b/src/mori-vox-index.h
+new file mode 100644
+--- /dev/null
++++ b/src/mori-vox-index.h
+@@ -0,0 +1,84 @@
++// Immutable indexes for the VoxNexus tokenizer. No string views into the
++// GGUF reader survive initialization. Every hit checks the full key bytes.
++#pragma once
++#include <algorithm>
++#include <cstdint>
++#include <cstring>
++#include <functional>
++#include <stdexcept>
++#include <string>
++#include <string_view>
++#include <vector>
++
++namespace mori_vox {
++class index {
++    // Zero = empty. Entries are the original vocabulary IDs / ranks plus 1.
++    std::vector<uint32_t> entries;
++public:
++    void reserve(size_t n) {
++        if (n > (size_t(1)<<26)) throw std::length_error("oversized translation index");
++        size_t slots=2;
++        while (slots < n*2) slots*=2;
++        entries.assign(slots,0);
++    }
++    bool empty() const {return entries.empty();}
++    template<class Equals>
++    size_t slot(size_t hash, Equals same) const {
++        size_t i=hash & (entries.size()-1);
++        while (entries[i] && !same(entries[i]-1)) i=(i+1) & (entries.size()-1);
++        return i;
++    }
++    int id(size_t i) const {return int(entries[i])-1;}
++    void put(size_t i,uint32_t id){entries[i]=id+1;}
++};
++
++class ranks {
++    index map;
++    std::string pool;
++    std::vector<uint32_t> offsets;
++    size_t unique=0;
++    std::string_view key(uint32_t i) const {
++        return std::string_view(pool).substr(offsets[i],offsets[i+1]-offsets[i]);
++    }
++    size_t slot(std::string_view a,std::string_view b) const {
++        const auto hash=std::hash<std::string_view>{};
++        return map.slot(hash(a)^(hash(b)<<1),[&](uint32_t i){
++            auto k=key(i);
++            return k.size()==a.size()+b.size()+1 && k[a.size()]==' ' &&
++                   k.substr(0,a.size())==a && k.substr(a.size()+1)==b;
++        });
++    }
++public:
++    bool empty() const {return map.empty();}
++    size_t size() const {return unique;}
++    void reserve(size_t n){
++        map.reserve(n);
++        offsets.reserve(n+1);
++        offsets.push_back(0);
++        pool.reserve(n*12);
++    }
++    int find(std::string_view a,std::string_view b) const{return map.id(slot(a,b));}
++    void append(std::string_view a,std::string_view b) {
++        size_t pos=slot(a,b);
++        if(map.id(pos)<0){
++            if(a.size()+b.size()+1 > UINT32_MAX-pool.size())throw std::length_error("oversized translation key");
++            map.put(pos,uint32_t(offsets.size()-1));
++            pool.append(a);
++            pool.push_back(' ');
++            pool.append(b);
++            ++unique;
++        }
++        offsets.push_back(uint32_t(pool.size()));
++    }
++    std::vector<std::string> export_merges() const {
++        std::vector<std::string> result;
++        for(uint32_t i=0;i+1<offsets.size();++i) {
++            const auto s=key(i);
++            if(s.empty())continue;
++            result.resize(i+1);
++            result[i]=s;
++        }
++        return result;
++    }
++};
++} // namespace mori_vox
+diff --git a/src/mori-vox-rows.h b/src/mori-vox-rows.h
+new file mode 100644
+--- /dev/null
++++ b/src/mori-vox-rows.h
+@@ -0,0 +1,42 @@
++// Read a single token from the already-repacked, tied Q4_0 output.
++// This specialisation is only valid for the x86 AVX2 Q4_0 8x8 kernel in
++// voxnexus-mt.cpp v0.1.3. Do not assume this layout for other backends.
++#pragma once
++#include "ggml.h"
++#include "ggml-cpu.h"
++#include "ggml-backend.h"
++#include <cstdint>
++#include <cstring>
++
++namespace mori_vox {
++constexpr int width=1152;
++constexpr int row_bytes=width/32*18;
++
++inline bool can_gather(const ggml_tensor * t) {
++#if defined(_WIN32) && defined(_M_X64)
++    return t && t->data && t->buffer && ggml_cpu_has_avx2() &&
++           t->type == GGML_TYPE_Q4_0 && t->ne[0] == width && t->ne[1] == 128224 &&
++           ggml_is_matrix(t) && t->nb[1]==row_bytes &&
++           std::strcmp(ggml_backend_buffer_name(t->buffer),"CPU_REPACK")==0;
++#else
++    (void)t;
++    return false;
++#endif
++}
++
++// Each block interleaves eight fp16 scales and two runs of eight bytes
++// per row. Undo the sign-bit transform, without re-quantizing any value.
++inline void gather(const ggml_tensor * t,size_t id,uint8_t * dest) {
++    const auto * block=static_cast<const uint8_t *>(t->data)+(id/8)*8*row_bytes;
++    const size_t lane=id%8;
++    for(int i=0;i<width/32;++i,block+=8*18,dest+=18) {
++        std::memcpy(dest,block+lane*2,2);
++        for(int h=0;h<2;++h){
++            uint64_t data;
++            std::memcpy(&data,block+16+64*h+8*lane,8);
++            data^=UINT64_C(0x8888888888888888);
++            std::memcpy(dest+2+8*h,&data,8);
++        }
++    }
++}
++} // namespace mori_vox

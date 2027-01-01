@@ -1,0 +1,7 @@
+Use case: photorealistic-natural
+Asset type: synthetic photograph test fixture for operating-system thumbnail QA; fictional content, not a depiction of any user's actual file and not a decorative hero.
+Primary request: a clean, realistic landscape photograph of a tranquil rocky Mediterranean-style beach with pale sand, clear turquoise water, bright daylight, and distant low hills.
+Style/medium: natural travel photography with believable fine texture, natural colors and crisp detail.
+Composition/framing: full-frame landscape, preferably 4:3 and approximately 1024 pixels wide; rocky shoreline and pale sand in the foreground, turquoise water across the middle, distant low hills and clear sky beyond.
+Lighting/mood: bright natural daylight, peaceful and calm.
+Constraints: one opaque photographic image; no people, no buildings, no logos, no text, no watermarks, no border.

@@ -1,0 +1,23 @@
+[package]
+name = "mori-android"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"
+
+[lib]
+name = "mori_android"
+crate-type = ["cdylib"]
+
+[dependencies]
+mori-workspace = { path = "../mori-workspace" }
+jni-sys = "=0.3.0"
+serde_json = "1"
+sha2 = { version = "0.10", default-features = false }
+mori-sync = { path = "../mori-sync" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

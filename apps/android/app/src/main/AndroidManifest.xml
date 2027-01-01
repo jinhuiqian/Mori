@@ -1,0 +1,63 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+ <uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/><uses-permission android:name="android.permission.RECEIVE_SMS"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+ <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+ <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+ <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+ <uses-permission android:name="android.permission.WAKE_LOCK"/>
+ <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+ <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+ <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+ <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+ <uses-permission android:name="android.permission.CAMERA"/>
+ <uses-feature android:name="android.hardware.camera" android:required="false"/>
+ <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+ <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+ <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+ <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
+ <queries>
+  <intent><action android:name="android.provider.Telephony.SMS_DELIVER"/></intent>
+ </queries>
+ <application android:name=".MoriApplication" android:appComponentFactory=".UpgradeComponentFactory" tools:replace="android:appComponentFactory" android:label="Mori" android:icon="@drawable/mori_app_icon" android:roundIcon="@drawable/mori_app_icon" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/mori_data_extraction_rules" android:usesCleartextTraffic="false" android:theme="@style/Theme.Mori">
+  <activity android:name=".MainActivity" android:windowSoftInputMode="adjustResize" android:icon="@mipmap/mori_launcher" android:roundIcon="@mipmap/mori_launcher" android:exported="true" android:launchMode="singleTask"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  <activity android:name=".NativeNotificationActivity" android:exported="false" android:excludeFromRecents="true" />
+  <activity android:name=".CameraSendActivity" android:exported="false" android:launchMode="singleTop"
+   android:excludeFromRecents="true" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"/>
+  <receiver android:name=".SmsReceiver" android:exported="true" android:permission="android.permission.BROADCAST_SMS"><intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED"/></intent-filter></receiver>
+  <service android:name=".OtpNotifications" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter></service>
+ <service android:name=".BackgroundSyncService" android:icon="@drawable/mori_app_icon" android:exported="false" android:foregroundServiceType="connectedDevice" android:stopWithTask="false"/>
+ <service android:name=".FileTransferService" android:exported="false" android:foregroundServiceType="connectedDevice"/>
+ <activity android:name=".FileTransferActivity" android:exported="true" android:launchMode="singleTop">
+  <intent-filter><action android:name="android.intent.action.SEND"/><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="*/*"/></intent-filter>
+  <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content" android:mimeType="*/*"/></intent-filter>
+ </activity>
+ <activity android:name=".PhoneLibraryActivity" android:exported="false"/><activity android:name=".CompanionActivity" android:exported="false"/>
+ <activity android:name=".ClipboardCaptureActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@style/Theme.Mori.ClipboardCapture"/>
+ <service android:name=".MirrorService" android:exported="false" android:foregroundServiceType="mediaProjection"/>
+ <activity android:name=".TodoAlarmActivity" android:exported="false" android:launchMode="singleTop" android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true"/>
+ <service android:name=".TodoAlarmService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-scheduled todo alarm: continuous alarm audio until completion, snooze, or dismiss"/></service>
+ <receiver android:name=".TodoAlarmReceiver" android:exported="false"/>
+ <receiver android:name=".TodoWidgetProvider" android:label="@string/todo_widget_name" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.DATE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.USER_PRESENT"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/todo_widget_info"/></receiver>
+ <receiver android:name=".TodoWidgetActionReceiver" android:exported="false"/>
+ <service android:name=".TodoWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false"/>
+ <receiver android:name=".TodoRestoreReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/></intent-filter></receiver>
+ <service android:name=".MoriAccessibilityService" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:label="Mori · 剪贴板与控制">
+  <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
+  <meta-data android:name="android.accessibilityservice" android:resource="@xml/companion_accessibility"/>
+ </service>
+ <activity android:name=".ReceivedFilesActivity" android:exported="false"/>
+ <activity android:name=".SelfCheckActivity" android:exported="false"/>
+ <activity android:name=".UpdateActivity" android:exported="false"/>
+  <provider android:name=".OriginalFileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/></provider>
+  <provider android:name=".UpdateFileProvider" android:authorities="${applicationId}.updates" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths"/></provider>
+  <receiver android:name=".UpgradeReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
+ </application>
+</manifest>

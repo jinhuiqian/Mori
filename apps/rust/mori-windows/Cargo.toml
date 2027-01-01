@@ -1,0 +1,63 @@
+[package]
+name = "mori-windows"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"
+
+[lib]
+name = "mori_windows"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+mori-core = { path = "../mori-core" }
+mori-sync = { path = "../mori-sync" }
+mori-workspace = { path = "../mori-workspace" }
+mori-island = { path = "../mori-island" }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+base64 = "0.22"
+png = "0.17"
+flate2 = "1"
+memchr = "2"
+lopdf = { version = "0.39", default-features = false }
+rustls = { version = "0.23", default-features = false, features = ["std", "ring", "tls12"] }
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "ring"] }
+qrcode = { version = "0.14", default-features = false }
+quircs = "0.10"
+subtle = "2.6"
+ring = "0.17"
+
+unicode-segmentation = "1.12"
+zeroize = "1"
+windows-core = "0.58.0"
+windows = { version = "0.58.0", features = [
+    "implement", "Win32_System_Ole", "Win32_System_SystemServices",
+    "Win32_Foundation", "Win32_Graphics_Direct2D", "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_DirectWrite", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi",
+    "UI_Notifications_Management", "Data_Xml_Dom","Data_Pdf","Win32_Storage_Packaging_Opc","Foundation_Collections", "ApplicationModel",
+    "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Foundation_Numerics", "Media_Control", "Foundation", "Storage_Streams", "Win32_System_WinRT", "Win32_UI_Accessibility", "Win32_UI_Controls_RichEdit", "Win32_UI_Shell","Win32_UI_Shell_Common","Win32_Graphics_Imaging", "Win32_Media_Audio", "Win32_Storage_FileSystem", "Win32_Media_MediaFoundation", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Direct3D10"
+] }
+windows-sys = { version = "0.59.0", features = [
+    "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_Graphics_GdiPlus",
+    "Win32_Media_Audio","Win32_Media_Multimedia","Win32_UI_Controls_Dialogs","Win32_System_ApplicationInstallationAndServicing", "Win32_UI_WindowsAndMessaging", "Win32_UI_Controls", "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Input_Ime", "Win32_UI_Shell",
+    "Win32_UI_Shell_Common", "Win32_System_Ole", "Win32_System_Com",
+    "Win32_System_Memory", "Win32_System_DataExchange", "Win32_System_LibraryLoader",
+    "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Performance", "Win32_System_ProcessStatus", "Win32_System_WindowsProgramming", "Win32_System_Power",
+    "Win32_System_IO", "Win32_System_Pipes", "Win32_System_SystemInformation",
+    "Win32_System_JobObjects","Win32_Networking_WinHttp",
+    "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock",
+    "Win32_Storage_Packaging_Appx", "Win32_System_RemoteDesktop", "Win32_System_Registry", "Win32_System_Time", "Win32_System_StationsAndDesktops", "Win32_Security", "Win32_Security_Cryptography", "Win32_Storage_FileSystem"
+] }
+
+[build-dependencies]
+ring = "0.17"
+serde_json = "1"
+png = "0.17"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+strip = "debuginfo"

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "packageName": "dev.mori",
+  "androidCertificateSha256": "1F4A6A1A507E2031B8F77741E87ED25494CF3006B4610AA318C4A61F028BA3B8",
+  "windows": {
+    "versionName": "1.0.0",
+    "buildNumber": 236,
+    "published": {
+      "commit": "77c23f2e19feb044ec43dc9221f0327529aa151c",
+      "checksum": "11E5E9A97D36D81550BF1F6578B97A94592BC3B490E262EB6A364BF7C1576777",
+      "signer": "unsigned"
+    }
+  },
+  "android": {
+    "versionName": "1.0.0",
+    "versionCode": 181,
+    "published": {
+      "commit": "a2063275da53c66b7f1fc47ef9f3f52ae53b6232",
+      "checksum": "9637F0507DCFD5A678C17CBBC7099092E28B8E295BE1D8D129E54F9F182DB0AB",
+      "signer": "1F4A6A1A507E2031B8F77741E87ED25494CF3006B4610AA318C4A61F028BA3B8"
+    }
+  }
+}

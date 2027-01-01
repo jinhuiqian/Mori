@@ -1,0 +1,9 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+ android:accessibilityEventTypes="typeViewClicked|typeNotificationStateChanged"
+ android:accessibilityFlags="flagInputMethodEditor"
+ android:accessibilityFeedbackType="feedbackGeneric"
+ android:notificationTimeout="80"
+ android:canRetrieveWindowContent="true"
+ android:canPerformGestures="true"
+ android:description="@string/companion_accessibility_description"
+ android:settingsActivity="dev.mori.CompanionActivity"/>

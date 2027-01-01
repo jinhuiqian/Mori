@@ -1,0 +1,1 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"><queries><package android:name="dev.mori"/></queries><application android:label="Mori update test harness"/></manifest>

@@ -1,0 +1,12 @@
+<resources>
+ <string name="todo_widget_name">今日待办</string>
+ <string name="todo_widget_description">查看今天的待办和固定清单，直接勾选完成。</string>
+ <string name="todo_widget_open">打开</string>
+ <string name="todo_widget_complete">完成待办</string>
+ <string name="todo_widget_empty">打开 Mori 查看今日安排</string>
+ <string name="todo_widget_loading">正在读取今日待办…</string>
+ <string name="todo_widget_preview">今天的安排与固定清单</string>
+ <color name="todo_widget_ink">#1D2A42</color>
+ <color name="todo_widget_muted">#606D81</color>
+ <color name="todo_widget_accent">#2D68DF</color>
+</resources>

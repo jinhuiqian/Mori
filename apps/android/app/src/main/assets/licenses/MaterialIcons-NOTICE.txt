@@ -1,0 +1,3 @@
+Material Icons by Google, https://github.com/google/material-design-icons
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Selected glyphs converted from the SDK font into Android vector paths.

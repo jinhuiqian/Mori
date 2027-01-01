@@ -1,0 +1,23 @@
+{
+  "asset": "command-icons.png",
+  "origin": "Original Mori Quick Launch command icon atlas.",
+  "layout": {
+    "columns": 4,
+    "rows": 3
+  },
+  "order": [
+    "screenshot",
+    "ocr",
+    "translate",
+    "send",
+    "library",
+    "clipboard",
+    "todo",
+    "messages",
+    "mirror",
+    "inbox",
+    "settings",
+    "apps"
+  ],
+  "transparentBackground": true
+}

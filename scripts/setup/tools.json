@@ -1,0 +1,81 @@
+{
+  "rust": [
+    {
+      "name": "cargo",
+      "target": "x86_64-pc-windows-msvc",
+      "url": "https://static.rust-lang.org/dist/2025-11-10/cargo-1.91.1-x86_64-pc-windows-msvc.tar.xz",
+      "sha256": "c4c92176d661c270a5f052bd934aa879846edcfe0fe2ca3fb0107c71a21a2f0c",
+      "entry": "bin/cargo.exe",
+      "entrySha256": "25573b3f83b1bf5f763e48a39f674855d63a4f59739bae8781a11f515e58a458"
+    },
+    {
+      "name": "rust-std",
+      "target": "aarch64-linux-android",
+      "url": "https://static.rust-lang.org/dist/2025-11-10/rust-std-1.91.1-aarch64-linux-android.tar.xz",
+      "sha256": "e9e0bfb2c141fdb813645df611034fdc7ac2d6666967fe5cd109cbece5901f87",
+      "entry": "lib/rustlib/aarch64-linux-android/lib/libstd-50be2efaf22ee1be.rlib",
+      "entrySha256": "98e1e7a8b17d82840ba11e5e68f20ed16b41d406c58c08ae2257c72cbf9e1b90"
+    },
+    {
+      "name": "rust-std",
+      "target": "armv7-linux-androideabi",
+      "url": "https://static.rust-lang.org/dist/2025-11-10/rust-std-1.91.1-armv7-linux-androideabi.tar.xz",
+      "sha256": "778dd3d87748e320cef220700bdfdf26a66b37295da63c257b4b5061b2313f5c",
+      "entry": "lib/rustlib/armv7-linux-androideabi/lib/libstd-33b2a8e752b871b6.rlib",
+      "entrySha256": "ed3d2702b1f7024484c9ea912853dcc77591139c1556223904fb02e8a211805f"
+    },
+    {
+      "name": "rust-std",
+      "target": "x86_64-linux-android",
+      "url": "https://static.rust-lang.org/dist/2025-11-10/rust-std-1.91.1-x86_64-linux-android.tar.xz",
+      "sha256": "94e0a6e71851b485b11f0a8db1e5df93bd31bc61e5fe314339f6e50707aba93f",
+      "entry": "lib/rustlib/x86_64-linux-android/lib/libstd-b1339cad4373434c.rlib",
+      "entrySha256": "0703db9ca308cc5e341966c25b36d8074322109bb0f5d959b4874ef634f91fb0"
+    },
+    {
+      "name": "rust-std",
+      "target": "x86_64-pc-windows-msvc",
+      "url": "https://static.rust-lang.org/dist/2025-11-10/rust-std-1.91.1-x86_64-pc-windows-msvc.tar.xz",
+      "sha256": "75404002509ff14fb1e87e4b5e8be4d1dacba8dde56348d176480d0741dbb1d9",
+      "entry": "lib/rustlib/x86_64-pc-windows-msvc/lib/libstd-80c6612147140e42.rlib",
+      "entrySha256": "69a6e31613baaeb4fcd06f79c4b9f132c77083f24886465df92b46822084a6d0"
+    },
+    {
+      "name": "rustc",
+      "target": "x86_64-pc-windows-msvc",
+      "url": "https://static.rust-lang.org/dist/2025-11-10/rustc-1.91.1-x86_64-pc-windows-msvc.tar.xz",
+      "sha256": "e4a033c385c55f8c5271922dfc442f78fba41318148f96d45d9755baa074d0d9",
+      "entry": "bin/rustc.exe",
+      "entrySha256": "11be88e341fa4dbfc1dee781479c542eb876aed9c4ea5c904730240ae5937cf3"
+    }
+  ],
+  "gradle": {
+    "url": "https://downloads.gradle.org/distributions/gradle-8.14.3-bin.zip",
+    "sha256": "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531",
+    "entries": {
+      "bin/gradle.bat": "04098e504f1a10b4d45ee5047ab3872e21d0168c79e9cae2ae2e7b8033d9b1a0",
+      "lib/gradle-gradle-cli-main-8.14.3.jar": "07bea52b709ace62f772fd869256296add6c7dfe90ef7f9c358e45092ce35c39"
+    }
+  },
+  "jdk": {
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+    "sha256": "bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2",
+    "entries": {
+      "bin/javac.exe": "a0d8a3d304a0ade5e74a0250b9976274f266763316231affa2eb74480cf4fb45",
+      "bin/java.exe": "780196e053dbbcedd94682aa755d6af037a8fe844ae7e687f4ec10c109cbbcd0"
+    }
+  },
+  "androidTools": {
+    "url": "https://dl.google.com/android/repository/commandlinetools-win-13114758_latest.zip",
+    "sha256": "98b565cb657b012dae6794cefc0f66ae1efb4690c699b78a614b4a6a3505b003",
+    "entries": {
+      "bin/sdkmanager.bat": "11d021f90186f7fcc0b2d97623348c9c857109636b29d70fa1b804a4d603f5e7",
+      "lib/sdkmanager-classpath.jar": "fb6877ac586408b099022432e7c1935509c1aa3b149e125c8d5352de332f70e7"
+    }
+  },
+  "onnx": {
+    "url": "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.23.2/microsoft.ml.onnxruntime.1.23.2.nupkg",
+    "sha256": "25fe172f7fcdf34f2b5b02c8b997f6b88abc282956849d4af4335af23d0c4e4a",
+    "dll": "dec964ab1ee36cc9b0ae247d13b376627992fc57dec0454354017ab8fd84f1ea"
+  }
+}

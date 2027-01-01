@@ -1,0 +1,63 @@
+// Resolve the release classpath and build tools without running application tasks.
+gradle.beforeProject { project ->
+    if (project.path != ':app') return
+    def verifyRuntime = project.tasks.register('verifyMoriRuntime') {
+        doLast {
+            def configs = project.configurations
+            def release = configs.getByName('releaseRuntimeClasspath')
+            def hashes = [:]
+            def sha = java.security.MessageDigest.getInstance("SHA-256")
+            def buffer = new byte[65536]
+            release.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+                def id = artifact.moduleVersion.id
+                def key = "${id.group}:${id.name}:${id.version}".toString()
+                artifact.file.withInputStream { stream ->
+                    int count
+                    while ((count = stream.read(buffer)) != -1) sha.update(buffer, 0, count)
+                }
+                def value = sha.digest().encodeHex().toString()
+                if (hashes.containsKey(key) && hashes[key] != value) {
+                    throw new GradleException("Multiple binaries for ${key}")
+                }
+                hashes[key] = value
+            }
+            def reviewed = [:]
+            def lines = project.rootProject.file('../../assets/notices/android/Android.txt').readLines('UTF-8')
+            lines.eachWithIndex { line, i ->
+                if (line.startsWith('SHA-256 ')) reviewed[lines[i-2]] = line.substring(8)
+            }
+            if (reviewed.isEmpty() || hashes != reviewed) {
+                def diff = (hashes.keySet() + reviewed.keySet()).findAll { hashes[it] != reviewed[it] }
+                throw new GradleException("Unreviewed Android runtime components: ${diff}. See docs/development.md.")
+            }
+            println("Verified ${hashes.size()} Android runtime components.")
+        }
+    }
+    project.tasks.register('prepareMoriOffline') {
+        dependsOn(verifyRuntime)
+        doLast {
+            def configs = project.configurations
+            // These classpaths are not part of releaseRuntimeClasspath. In particular
+            // AGP resolves AAPT2 separately for the current host.
+            configs.findAll { config ->
+                config.canBeResolved && (config.name ==~ /(?i)(releaseCompileClasspath|releaseAnnotationProcessor|kotlinCompilerClasspath|kotlinBuildToolsApiClasspath.*|kotlinCompilerPluginClasspath(Release|Debug|DebugUnitTest)|lintClassPath|lintChecks|debug(UnitTest)?(Compile|Runtime)Classpath)/)
+            }.each { config ->
+                println("Preparing ${config.name}")
+                // The unit-test classpath also references :app's own many
+                // Android variants. Only external modules belong in the cache.
+                config.incoming.artifactView {
+                    componentFilter { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+                }.files.files
+            }
+            def tools = [
+                'com.android.tools.build:aapt2:8.11.1-12782657:windows@jar',
+                'com.android.tools.lint:lint-gradle:31.11.1',
+                'org.jetbrains.kotlin:kotlin-build-tools-impl:2.1.20',
+                'org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.1.20'
+            ]
+            tools.each { coordinate ->
+                configs.detachedConfiguration(project.dependencies.create(coordinate)).resolve()
+            }
+        }
+    }
+}

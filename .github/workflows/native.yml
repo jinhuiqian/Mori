@@ -1,0 +1,109 @@
+name: Native candidates
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Unsigned candidate
+        type: choice
+        required: true
+        default: all
+        options: [all, windows, android]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      platforms: ${{ steps.plan.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The previous push can be several commits behind. The PR merge has two parents.
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
+      - name: Check source, licenses and privacy
+        run: |
+          ./scripts/check-source.ps1
+          python3 scripts/check-docs.py
+          if ($LASTEXITCODE) { throw 'Documentation check failed.' }
+          node -e "require('./docs/showcase/standalone.cjs')"
+          if ($LASTEXITCODE) { throw 'Offline demo could not be assembled.' }
+          python3 scripts/check-privacy.py
+          if ($LASTEXITCODE) { throw 'Privacy check failed.' }
+          python3 tests/ReleasePipeline/privacy.py
+          if ($LASTEXITCODE) { throw 'Privacy guard tests failed.' }
+          python3 scripts/prepare-vox-model.py --check
+          if ($LASTEXITCODE) { throw 'Translation notices do not match.' }
+          ./tests/ReleasePipeline/candidates.ps1
+      - name: Select changed platforms
+        id: plan
+        env:
+          BASE_COMMIT: ${{ github.event.pull_request.base.sha || github.event.before }}
+          REQUESTED: ${{ inputs.platform }}
+        run: |
+          $plan = ./scripts/ci-plan.ps1 -Event $env:GITHUB_EVENT_NAME -BaseCommit $env:BASE_COMMIT -Requested $env:REQUESTED
+          "platforms=$plan" >> $env:GITHUB_OUTPUT
+          "Unsigned builds selected: $plan" >> $env:GITHUB_STEP_SUMMARY
+
+  candidate:
+    needs: checks
+    if: github.event_name != 'pull_request' && needs.checks.outputs.platforms != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(needs.checks.outputs.platforms) }}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Supply missing Android SDK components on the disposable runner
+        if: matrix.platform == 'android'
+        run: |
+          . ./scripts/project-config.ps1
+          $sdk = $env:ANDROID_HOME
+          if (!$sdk -or !$env:JAVA_HOME_21_X64) { throw 'Missing Android SDK or JDK 21 on runner.' }
+          $env:JAVA_HOME = $env:JAVA_HOME_21_X64
+          "JAVA_HOME=$env:JAVA_HOME" >> $env:GITHUB_ENV
+          if (!(Test-MoriAndroidSdk $sdk)) {
+            $tool = Join-Path $sdk 'cmdline-tools/latest/bin/sdkmanager.bat'
+            # Use only licenses already accepted in the hosted image.
+            '' | & $tool "--sdk_root=$sdk" 'platforms;android-36' 'build-tools;35.0.0' 'ndk;28.2.13676358'
+            if ($LASTEXITCODE -or !(Test-MoriAndroidSdk $sdk)) { throw 'SDK components unavailable. Check installed SDK licenses.' }
+          }
+      - name: Build and verify unsigned candidate
+        run: |
+          ./scripts/setup.ps1 -Target $env:PLATFORM -Build
+          $batch = @(Get-ChildItem -LiteralPath artifacts/native -Directory)
+          if ($batch.Count -ne 1) { throw 'Expected exactly one candidate in the clean checkout.' }
+          ./scripts/stage-ci.ps1 -Directory $batch[0].FullName -Platform $env:PLATFORM -Commit $env:GITHUB_SHA
+      - name: Store manually requested private candidates for seven days
+        # Automatic builds verify both packages without retaining unsigned downloads.
+        if: github.event_name == 'workflow_dispatch' && github.event.repository.private == true && github.event.repository.visibility == 'private'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Mori-${{ matrix.platform }}-unsigned-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            artifacts/ci/Mori-*-windows-x64.zip
+            artifacts/ci/Mori-*-android-unsigned.apk
+            artifacts/ci/build.json
+            artifacts/ci/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          include-hidden-files: false

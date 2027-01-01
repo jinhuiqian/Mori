@@ -1,0 +1,7 @@
+package dev.mori;
+import android.app.Activity;import android.os.Bundle;import android.media.*;import android.widget.*;
+public class AudioFixtureActivity extends Activity{
+ volatile boolean running;Thread tone;
+ public void onCreate(Bundle b){super.onCreate(b);TextView text=new TextView(this);text.setText("应用声音同步测试\n\n880 Hz · 合成立体声\n\n测试不会使用麦克风");text.setTextSize(22);text.setTextColor(0xff171719);text.setPadding(40,160,40,40);text.setBackgroundColor(0xfff3f5fa);setContentView(text);running=true;boolean allowed=getIntent().getBooleanExtra("allowed",true);tone=new Thread(()->{AudioTrack track=null;try{track=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).setAllowedCapturePolicy(allowed?AudioAttributes.ALLOW_CAPTURE_BY_ALL:AudioAttributes.ALLOW_CAPTURE_BY_NONE).build()).setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(48000).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build()).setBufferSizeInBytes(7680).setTransferMode(AudioTrack.MODE_STREAM).build();track.play();short[] data=new short[960];long frame=0;while(running){for(int i=0;i<480;i++){short v=(short)(Math.sin(2*Math.PI*880*(frame++)/48000)*1800);data[2*i]=v;data[2*i+1]=v;}track.write(data,0,data.length,AudioTrack.WRITE_BLOCKING);}}finally{if(track!=null){track.stop();track.release();}}},"SyntheticTone");tone.start();}
+ protected void onDestroy(){running=false;super.onDestroy();}
+}

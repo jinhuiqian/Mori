@@ -1,0 +1,34 @@
+Mori — local translation data
+
+The following are independent resources. Their licenses apply to the indicated data,
+not to the Mori application code. No dictionary is used to train or modify a model.
+
+Bundled English → Chinese dictionary (en-zh.dict)
+ECDICT by skywind3000 and contributors, Copyright (c) 2025 Linwei.
+MIT license, see ECDICT-MIT.txt.
+https://github.com/skywind3000/ECDICT/tree/39cfb9672c0906b63569e0453c2e6abfb9ab182a
+Mori selected headwords and short Chinese senses, normalized pronunciation markers
+and indexed and compressed the data. No audio or external definitions are included.
+
+Bundled Chinese → English dictionary (zh-en.dict)
+CC-CEDICT, community contributors, published by MDBG. Snapshot 2026-12-12T23:31:50Z.
+Referenced work: CEDICT, Copyright (C) 1997, 1998 Paul Andrew Denisowski.
+https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+https://cc-cedict.org/wiki/
+Mori selected simplified headwords, filtered and merged senses, and indexed and
+compressed the data. The resulting zh-en.dict is provided under the same Creative
+Commons Attribution-ShareAlike 4.0 International license as CC-CEDICT.
+https://creativecommons.org/licenses/by-sa/4.0/ (see cc-by-sa-4.0.txt)
+
+Powered by VoxNexus
+The optional VoxNexus-MT-0.6B-Q4_0 model retains its original VoxNexus
+MT Community License 1.0, NOTICE and Gemma Terms of Use. See
+VoxNexus-Model.txt. No model weights are bundled in the app.
+https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF
+
+Mori uses the MIT-licensed voxnexus-mt.cpp v0.1.3 CPU engine with changes
+to allocation, weight loading and token lookup. See VoxNexus-Engine-MIT.txt.
+https://github.com/VoxNexusAI/voxnexus-mt.cpp/tree/v0.1.3
+
+ONNX Runtime is used by offline OCR. See the files in Ocr/Licenses/ at the
+package root: ONNX-Runtime-LICENSE.txt and ONNX-Runtime-ThirdPartyNotices.txt.

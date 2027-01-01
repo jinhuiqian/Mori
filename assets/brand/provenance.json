@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "rights": "assets/notices/shared/Artwork.txt",
+  "brand": {
+    "exports": "assets/brand/exports.json",
+    "generator": "scripts/build-brand.py",
+    "origin": "Hand-specified eye geometry, layered gradients and custom rasterization."
+  },
+  "inputRecords": {
+    "system": "apps/rust/mori-windows/assets/system-icons.provenance.json",
+    "command": "assets/native/licenses/command-icons.provenance.json",
+    "fileSearch": "apps/rust/mori-windows/assets/file-search.provenance.json",
+    "devices": "assets/brand/devices.prompt.txt",
+    "coast": "assets/brand/coast.prompt.txt",
+    "material": "scripts/build-glyphs.py",
+    "noto": "assets/native/fonts/provenance.json",
+    "geist": {
+      "version": "1.7.2",
+      "source": "https://github.com/vercel/geist-font/releases/tag/v1.7.2",
+      "files": {
+        "mori_geist_italic.ttf": "Geist-Italic.ttf",
+        "mori_geist_medium.ttf": "Geist-Medium.ttf",
+        "mori_geist_medium_italic.ttf": "Geist-MediumItalic.ttf",
+        "mori_geist_regular.ttf": "Geist-Regular.ttf",
+        "mori_geist_semibold.ttf": "Geist-SemiBold.ttf",
+        "mori_geist_semibold_italic.ttf": "Geist-SemiBoldItalic.ttf"
+      }
+    }
+  },
+  "distribution": {
+    "scope": ["system", "command", "fileSearch", "devices", "coast"],
+    "basis": "The maintainer confirmed the right to redistribute the resulting artwork with the project. Private inputs and account records are not included.",
+    "limits": "This statement does not grant rights in third-party marks or imply exclusivity. Font, glyph and third-party notices still apply.",
+    "badge": "docs/versions.svg uses original monitor, phone and scales outlines. Platform names identify compatibility. scripts/bump-version.ps1 updates only the two version texts."
+  },
+  "sheets": {
+    "atlas.png": {
+      "order": "atlas.txt",
+      "columns": 10,
+      "tilePixels": 96,
+      "sources": {
+        "system:*": "system",
+        "command:*": "command",
+        "command:devices": "system:network (visual match only)",
+        "command:favorites": "original vector artwork",
+        "brand": "brand",
+        "unprefixedGlyphs": "scripts/build-glyphs.py LAUNCHER"
+      }
+    },
+    "panels.png": {
+      "order": "panels.txt",
+      "tilePixels": 96,
+      "columns": 10,
+      "sources": {
+        "feature:folder,clipboardText,clipboardCode,clipboardLink,cleanup": "original vector artwork",
+        "feature:inbox,library,apps": "command",
+        "feature:fileSearch": "fileSearch",
+        "mark:*": "original file symbol drawings and Material fallback glyphs",
+        "material:*": "material"
+      }
+    },
+    "marks-light.png": {
+      "order": "first 14 mark: entries from panels.txt",
+      "columns": 7,
+      "tilePixels": 96
+    },
+    "workspace_navigation.png": {
+      "order": [
+        "todo",
+        "clipboard",
+        "inbox",
+        "settings",
+        "messages",
+        "mirror"
+      ],
+      "source": "command",
+      "columns": 3,
+      "tilePixels": 96
+    },
+    "workspace_symbols.png": {
+      "order": [
+        "feature:clipboardCode",
+        "feature:clipboardLink",
+        "feature:clipboardText",
+        "feature:library",
+        "material:description_outlined",
+        "material:table_chart_outlined",
+        "material:slideshow_outlined",
+        "material:folder_zip_outlined",
+        "material:picture_as_pdf_outlined",
+        "material:article_outlined",
+        "material:insert_drive_file_outlined",
+        "material:code_rounded",
+        "material:image_outlined",
+        "material:movie_outlined",
+        "material:audiotrack_outlined",
+        "material:apps_rounded",
+        "material:wb_sunny_outlined",
+        "material:next_week_outlined",
+        "material:nights_stay_outlined",
+        "material:alarm_rounded",
+        "material:calendar_today_rounded",
+        "material:notifications_none_rounded",
+        "material:schedule_rounded",
+        "material:event_repeat_rounded"
+      ],
+      "source": "panels.txt",
+      "columns": 4,
+      "tilePixels": 72
+    }
+  },
+  "fixtures": {
+    "docs/showcase/ui/player*.png,pause*.png,*-strip.png": {
+      "use": "Static album thumbnail in a silent Windows media control demonstration. Song title and artist identify the selected recording. No recording, lyrics or data derived from playback are included.",
+      "track": "不是对手 · 李圣杰",
+      "album": "绝对痴心·手放开",
+      "source": "https://music.apple.com/us/song/1648091213",
+      "thumbnailPixels": 100,
+      "inputSha256": "9ab679fd63d56a994d388cb50e122c51a2a678c27e6994a398dae29abc6c00f2",
+      "rights": "The album artwork remains the property of its rights holder. It is excluded from the license on original Mori illustrations."
+    },
+    "coast.png,grid-photo.png": "Identical synthetic test photograph. See coast.prompt.txt.",
+    "grid-video.mp4,mirror-grid.mp4": "Identical 160x96, eight-frame, silent AVC fixtures. MediaPreviewTest.kt has a matching pattern generator.",
+    "docs/showcase/ui/task-one.png,task-typing.png,task-two.png,set-time.png,mori-editor.png": "Windows +233 taskbar, reminder and screenshot controls captured offline using fictitious tasks and library records. The demo overlays the pointer and text being entered.",
+    "docs/showcase/paired/*.png": "Native Windows +233 and Android +179 on an isolated Android 16 emulator, paired to a local test instance. Both views show the same four example tasks and four synthetic clipboard items.",
+    "docs/showcase/*.webp": "Silent local Chromium renders by docs/showcase/render.cjs using studio.svg, Mori command icons, taskbar samples and native interface captures."
+  }
+}
